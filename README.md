@@ -1,4 +1,4 @@
-# FP2-CIM-LGC
+# ReRAM-CIM-LGC
 ### Differential 2T2R ReRAM Crossbar Accelerator
 
 FP2-CIM-LGC is a circuit-aware hardware project exploring a low-precision CNN compute-in-memory architecture built around **FP2-E1M0 block-floating-point weights** and **differential 2T2R ReRAM crossbars**. The repository brings together Python-based inference and circuit modeling, SPICE validation, device-level modeling, and a SystemVerilog digital processing architecture.
