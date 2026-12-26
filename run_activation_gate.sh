@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks 4-bit activation quantization on the locked design at M=128 for three
 # clip rules and writes the chosen rule to results/act_choice.txt.
-#   bash run_gate_act4_2026-11-24.sh
+#   bash run_activation_gate.sh
 set -u
 cd "$(dirname "$0")"
 DATA=~/cifar_data
@@ -31,7 +31,7 @@ loss = REF_CORR - best[1]
 print(f"\nbest clip: {best[0]}  ({best[1]:.2f}%, loss {loss:.2f} pt)")
 if loss <= 0.5:
     open("results/act_choice.txt", "w").write(best[0] + "\n")
-    print("PASS -> results/act_choice.txt written. Run run_overnight_2026-11-24.sh.")
+    print("PASS -> results/act_choice.txt written. Run run_extended_validation.sh.")
 elif loss <= 1.0:
     print("BORDERLINE (0.5-1.0 pt) -> paste this output before going on.")
 else:

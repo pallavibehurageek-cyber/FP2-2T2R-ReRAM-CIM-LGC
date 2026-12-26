@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Inputs (all under --results unless noted):
     json/hw_fu_b{M}_a4.json            hw_model.py, 4-bit codes
-    csv/w5_eval_s{0,1,2}.csv           run_w5_2026-11-24.sh
-    csv/w5_qat_b{M}_s{S}.csv           run_w5_2026-11-24.sh
-    csv/ov_w6_b{M}.csv                 run_overnight_2026-11-24.sh (8-bit codes)
+    csv/w5_eval_s{0,1,2}.csv           run_multiseed_qat.sh
+    csv/w5_qat_b{M}_s{S}.csv           run_multiseed_qat.sh
+    csv/ov_w6_b{M}.csv                 run_extended_validation.sh (8-bit codes)
     csv/ov_acc_alpha8.csv              8-bit code reference sweep at zero sigma
 
     python3 generate_project_figures.py --outdir results/figures

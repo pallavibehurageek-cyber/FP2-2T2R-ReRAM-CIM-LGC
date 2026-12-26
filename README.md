@@ -25,6 +25,8 @@ The project connects multiple layers of hardware design:
 **Institution:** BRECW  
 **Project work dates:** 2026-12-14 and 2026-12-17
 
+Existing experiment logs retain their original execution dates.
+
 ---
 
 # FP2 on a 2T2R ReRAM Crossbar
@@ -362,15 +364,15 @@ The root contains the simulation, inference, modeling, and experiment-control fi
 ├── wordline_ir.py
 │
 ├── rerun_neurosim.sh
-├── run_final_2026-11-24.sh
-├── run_followup_2026-11-25.sh
-├── run_gate_act4_2026-11-24.sh
-├── run_overnight_2026-11-24.sh
-├── run_readback_2026-11-26.sh
-├── run_readout_refresh_2026-11-24.sh
-├── run_sense_2026-11-24.sh
-├── run_w5_2026-11-24.sh
-├── run_w6_2026-11-24.sh
+├── run_final_validation.sh
+├── run_followup_validation.sh
+├── run_activation_gate.sh
+├── run_extended_validation.sh
+├── run_readback_refresh.sh
+├── run_readout_comparison.sh
+├── run_sense_comparison.sh
+├── run_multiseed_qat.sh
+├── run_device_variability.sh
 ├── sync_results.sh
 │
 ├── rtl/
@@ -447,7 +449,7 @@ PyTorch is used for neural-network operations and the computational inference fr
 
 NumPy supports numerical processing and the associated analytical models.
 
-Matplotlib is used to generate experimental plots and research figures.
+Matplotlib is used to generate experimental plots and technical validation figures.
 
 ngspice is required for reproducing the circuit-level reference validation. GPU acceleration is optional because the numerical framework also supports CPU execution.
 
@@ -498,7 +500,7 @@ Through circuit-exact resistive-divider modeling, analytical nodal analysis, SPI
 
 The integration of Python-based numerical evaluation, circuit-level device modeling and a digital processing-element architecture provides a framework for exploring analog Compute-in-Memory accelerator design.
 
-The project therefore connects **neural-network quantization, memory architecture, analog circuit modeling and digital hardware integration** within a unified research-oriented accelerator framework.
+The project therefore connects **neural-network quantization, memory architecture, analog circuit modeling and digital hardware integration** within a unified hardware-accelerator evaluation framework.
 
 ---
 

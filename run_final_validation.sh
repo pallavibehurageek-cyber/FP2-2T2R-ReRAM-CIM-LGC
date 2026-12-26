@@ -84,7 +84,7 @@ step "4b BN-recalibration baseline, with wires (mesh coefficients come from the 
 have final_bn_wire || python3 -u bn_baseline.py --sweep 32,64,128,256 --ckpt-pattern "$CK" --data-dir "$DATA" \
   $DES $WIRES --out-csv results/csv/final_bn_wire.csv 2>&1 | tee results/logs/final_bn_wire.log || fail 4b
 
-step "5 ADC resolution sweep at the design point, no wires (Table V)"
+step "5 ADC resolution sweep at the design point, no wires"
 have final_adc_sweep || python3 -u analog_eval.py --sweep 32,64,128,256 --ckpt-pattern "$CK" --adc-sweep 4,5,6,8 \
   --data-dir "$DATA" --max-images 0 $DES \
   --out-csv results/csv/final_adc_sweep.csv 2>&1 | tee results/logs/final_adc_sweep.log || fail 5

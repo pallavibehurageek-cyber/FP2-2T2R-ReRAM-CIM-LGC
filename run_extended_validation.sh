@@ -3,7 +3,7 @@
 # width, multiply and TIA energy, wires, BatchNorm baseline, ADC sweep, access
 # transistor, drift, readout table and variability. Steps whose CSV exists are
 # skipped.
-#   ALPHA_BITS=8 bash run_overnight_2026-11-24.sh
+#   ALPHA_BITS=8 bash run_extended_validation.sh
 set -u
 cd "$(dirname "$0")"
 DATA=~/cifar_data
@@ -16,7 +16,7 @@ have() { [ -s "results/csv/$1.csv" ] && echo "skip: results/csv/$1.csv already e
 step() { echo; echo "=== $1 ===  $(date +%H:%M)"; }
 fail() { echo "FAILED: $1"; exit 1; }
 
-[ -s results/act_choice.txt ] || fail "no results/act_choice.txt: run run_gate_act4_2026-11-24.sh first (it writes the file only on PASS)"
+[ -s results/act_choice.txt ] || fail "no results/act_choice.txt: run run_activation_gate.sh first (it writes the file only on PASS)"
 CLIP=$(tr -d '[:space:]' < results/act_choice.txt)
 ACT="--act-bits 4 --act-clip $CLIP"
 echo "activations: 4-bit, clip $CLIP"
@@ -81,7 +81,7 @@ have ov_bn_wire || python3 -u bn_baseline.py --sweep 32,64,128,256 --ckpt-patter
   --data-dir "$DATA" $DES $ACT $ALPHA $WIRES --out-csv results/csv/ov_bn_wire.csv 2>&1 \
   | grep -v "mesh .*cached" | tee results/logs/ov_bn_wire.log || fail "BN wires"
 
-step "6 ADC resolution sweep (Table V)"
+step "6 ADC resolution sweep"
 have ov_adc_sweep || python3 -u analog_eval.py $SW --adc-sweep 4,5,6,8 $DES $ACT $ALPHA \
   --out-csv results/csv/ov_adc_sweep.csv 2>&1 | tee results/logs/ov_adc_sweep.log || fail "ADC sweep"
 

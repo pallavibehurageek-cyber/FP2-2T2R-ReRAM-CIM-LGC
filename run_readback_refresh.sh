@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Drift sweep, read-back refresh policy only (M=128, 1 min to 1 year, and the
 # sigma_nu sweep at 1 year).
-#   bash run_readback_2026-11-26.sh 2>&1 | tee results/logs/run_readback_2026-11-26.log
+#   bash run_readback_refresh.sh 2>&1 | tee results/logs/readback_refresh.log
 set -u
 cd "$(dirname "$0")"
 DATA=~/cifar_data

@@ -10,12 +10,12 @@ mkdir -p results/csv results/logs results/json
 step() { echo; echo "=== $1 ==="; }
 
 step "1 self-tests"
-python3 analog_eval.py --self-test > results/logs/selftest_analog_2026-11-24.log 2>&1
-grep -q "SELF-TEST PASSED" results/logs/selftest_analog_2026-11-24.log || {
-  echo "analog_eval self-test FAILED: results/logs/selftest_analog_2026-11-24.log"; exit 1; }
-python3 hw_model.py --self-test > results/logs/selftest_hw_2026-11-24.log 2>&1
-grep -q "SELF-TEST PASSED" results/logs/selftest_hw_2026-11-24.log || {
-  echo "hw_model self-test FAILED: results/logs/selftest_hw_2026-11-24.log"; exit 1; }
+python3 analog_eval.py --self-test > results/logs/sense_selftest_analog.log 2>&1
+grep -q "SELF-TEST PASSED" results/logs/sense_selftest_analog.log || {
+  echo "analog_eval self-test FAILED: results/logs/sense_selftest_analog.log"; exit 1; }
+python3 hw_model.py --self-test > results/logs/sense_selftest_hw.log 2>&1
+grep -q "SELF-TEST PASSED" results/logs/sense_selftest_hw.log || {
+  echo "hw_model self-test FAILED: results/logs/sense_selftest_hw.log"; exit 1; }
 echo "PASSED"
 
 step "2 accuracy, 8 configurations"

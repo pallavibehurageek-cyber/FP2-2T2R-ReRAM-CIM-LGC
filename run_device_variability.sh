@@ -25,7 +25,7 @@ for B in 32 64 128 256; do
     --out-csv $OUT 2>&1 | tee results/logs/w6_variability_b$B.log || exit 1
 done
 
-echo; echo "=== Table III (mean +/- std over $SEEDS chips)  $(date +%H:%M)"
+echo; echo "=== Device-variability summary (mean +/- std over $SEEDS chips)  $(date +%H:%M)"
 python3 - <<'PY'
 import csv, glob
 base = {int(r["block_size"]): float(r["acc_corrected"])
@@ -38,7 +38,7 @@ for f in sorted(glob.glob("results/csv/w6_variability_b*.csv")):
         rows[(int(r["block_size"]), float(r["sigma"]))] = r
 MK = lambda r: "measured" if r.get("measured") else "wverify"   # old CSVs: wverify
 cell = lambda r, k: f"{float(r[k]):.2f} $\\pm$ {float(r[k + '_sd']):.2f}"
-print("LaTeX rows for tab:variability  (M | sigma=0 | 5% blind | 10% blind | 20% blind | 20% measured-alpha)")
+print("Formatted variability rows  (M | sigma=0 | 5% blind | 10% blind | 20% blind | 20% measured-alpha)")
 worst = 0.0
 for M in (32, 64, 128, 256):
     r5, r10, r20 = rows.get((M, 0.05)), rows.get((M, 0.1)), rows.get((M, 0.2))

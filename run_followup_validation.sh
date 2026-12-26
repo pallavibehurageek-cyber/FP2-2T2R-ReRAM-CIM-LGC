@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Wires and BN at the chosen correction-code width, the hardware model, and
 # the drift sweep at M=128 (once / read-back refresh / time-law update).
-#   ALPHA_BITS=4 bash run_followup_2026-11-25.sh
+#   ALPHA_BITS=4 bash run_followup_validation.sh
 set -u
 cd "$(dirname "$0")"
 DATA=~/cifar_data

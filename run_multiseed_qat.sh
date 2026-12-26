@@ -9,7 +9,7 @@ DATA=~/cifar_data
 DES="--sense single --r-scale 100 --r-sense 835 --adc-fs-granularity tile"
 mkdir -p results/csv results/logs python
 fail() { echo "FAILED: $1"; exit 1; }
-[ -s results/act_choice.txt ] && [ -s results/alpha_choice.txt ] || fail "run run_overnight_2026-11-24.sh first"
+[ -s results/act_choice.txt ] && [ -s results/alpha_choice.txt ] || fail "run run_extended_validation.sh first"
 ACT="--act-bits 4 --act-clip $(tr -d '[:space:]' < results/act_choice.txt)"
 ALPHA="--alpha-bits $(tr -d '[:space:]' < results/alpha_choice.txt)"
 echo "evaluation: $ACT $ALPHA"
