@@ -20,6 +20,11 @@ The project connects multiple layers of hardware design:
 - **Digital hardware:** Verilog/SystemVerilog peripheral and accelerator architecture.
 - **Performance evaluation:** Inference accuracy, device variability, energy, area and delay analysis.
 
+
+**Project author:** Pallavi Behura  
+**Institution:** BRECW  
+**Project work dates:** 2026-12-14 and 2026-12-17
+
 ---
 
 # FP2 on a 2T2R ReRAM Crossbar
@@ -316,43 +321,111 @@ The SPICE workflow supports the validation of the modeled resistive crossbar beh
 
 ## Layout
 
+The repository preserves the original file names and folder hierarchy. The root contains the simulation, inference, modeling, and experiment-control files; hardware-description files remain under `rtl/`; circuit/device files remain under `spice/`; and generated experimental artifacts remain under `results/`.
+
 ```text
-*.py                        simulation, hardware model, figures
-ARCHITECTURE.md             the design, defined precisely
-results/{csv,figures,logs}  generated outputs
-rtl/                        Verilog periphery and testbenches
-spice/                      ngspice decks and the Verilog-A device model
-run_*_2026-*.sh             the runs behind the paper results
-sync_results.sh             copy generated artefacts into results/
+.
+├── README.md
+├── ARCHITECTURE.md
+├── LICENSE
+├── .gitignore
+├── requirements.txt
+│
+├── analog_eval.py
+├── benchmark_resnet18.py
+├── bn_baseline.py
+├── calibration_sweep_with_switch.py
+├── codesign_sweep.py
+├── column_mac_kcl_only.py
+├── column_mac_test.py
+├── crossbar_array_test.py
+├── crossbar_cli.py
+├── dac_to_pwl.py
+├── drift_summary.py
+├── eval_fp32.py
+├── format_sweep.py
+├── golden_mac_reference.py
+├── hw_model.py
+├── index.html
+├── make_memory_area.py
+├── make_paper_figures_2026-11-27.py
+├── neurosim_area_breakdown.py
+├── neurosim_compare.py
+├── ngspice_bridge.py
+├── ngspice_full_sweep.py
+├── qat_finetune_fp2.py
+├── rlrs_tradeoff.py
+├── server.py
+├── topology_sweep.py
+├── vonneumann_baseline.py
+├── wire_mesh.py
+├── wordline_ir.py
+│
+├── rerun_neurosim.sh
+├── run_final_2026-11-24.sh
+├── run_followup_2026-11-25.sh
+├── run_gate_act4_2026-11-24.sh
+├── run_overnight_2026-11-24.sh
+├── run_readback_2026-11-26.sh
+├── run_readout_refresh_2026-11-24.sh
+├── run_sense_2026-11-24.sh
+├── run_w5_2026-11-24.sh
+├── run_w6_2026-11-24.sh
+├── sync_results.sh
+│
+├── rtl/
+│   ├── fp2_packer.v
+│   ├── fp2_packer_dsp.v
+│   ├── fp2_unpacker.v
+│   ├── im2col_stream_engine.sv
+│   ├── pe_tile.sv
+│   ├── residual_post_proc.sv
+│   ├── resnet18_reram_top.sv
+│   ├── tb_accum.v
+│   └── tb_unpacker.v
+│
+├── spice/
+│   ├── Dir1.pwl
+│   ├── Mag1_1.pwl
+│   ├── dac_stimulus.txt
+│   ├── rram_2stage_lowR_program.sp
+│   ├── rram_2stage_lowdisturb_read.sp
+│   ├── rram_2stage_program_compute.sp
+│   ├── rram_2stage_strong_pulse.sp
+│   ├── rram_2x2_crossbar.sp
+│   ├── rram_2x2_crossbar_fixed.sp
+│   └── rram_v_1_0_0_openvaf.va
+│
+└── results/
+    ├── act_choice.txt
+    ├── alpha_choice.txt
+    ├── csv/       # Experimental sweep and inference CSV files
+    ├── figures/   # PDF and PNG project figures
+    ├── json/      # Hardware and quantization reports
+    └── logs/      # Experiment and validation logs
 ```
+
+### Key implementation files
 
 | File | Role |
 |---|---|
-| `analog_eval.py` | Inference through the crossbar equations; ADC, variability and drift models |
-| `crossbar_array_test.py` | Scalar reference solver and ngspice netlist generation |
-| `ngspice_full_sweep.py` | Exhaustive per-tile validation, parallel and resumable |
-| `hw_model.py` | Area, energy, delay; every assumption a named constant |
-| `qat_finetune_fp2.py` | FP2 quantization-aware training, straight-through estimator |
-| `format_sweep.py` | Read margin and storage cost across weight formats |
-| `wordline_ir.py` | Full 2-D resistive mesh, for the wire-parasitic bounds |
-| `vonneumann_baseline.py` | Digital fetch-and-multiply baseline |
-| `bn_baseline.py` | BatchNorm recalibration baseline |
-| `neurosim_compare.py` | Chip-level cross-check against NeuroSim |
-| `make_paper_figures_2026-11-27.py` | Paper figures from the result CSVs |
+| `analog_eval.py` | Inference through the crossbar equations, including ADC, variability, drift, and loading-gain correction models. |
+| `crossbar_array_test.py` | Differential crossbar reference solver and ngspice netlist generation. |
+| `crossbar_cli.py` | Command-line crossbar evaluation and topology selection. |
+| `ngspice_bridge.py` | Interface between Python evaluation and ngspice. |
+| `ngspice_full_sweep.py` | Per-tile circuit validation with parallel and resumable execution. |
+| `qat_finetune_fp2.py` | FP2 quantization-aware training with a straight-through estimator. |
+| `benchmark_resnet18.py` | Layer-wise ResNet-18 crossbar benchmarking. |
+| `hw_model.py` | Accelerator area, energy, and delay estimation. |
+| `neurosim_compare.py` | Hardware-model comparison against NeuroSim. |
+| `wordline_ir.py` | Distributed wordline/bitline resistance analysis. |
+| `make_paper_figures_2026-11-27.py` | Generates figures from the stored experiment results. |
 
-### Directory Organization
+The `rtl/` directory contains the digital processing-element, packing/unpacking, streaming, post-processing, top-level integration, and testbench files. The physical analog ReRAM macro is modeled separately and is not represented as ordinary synthesizable RTL.
 
-The Python modules implement crossbar simulation, numerical evaluation, inference, device sensitivity analysis and hardware estimation.
+The `spice/` directory contains ReRAM device-model files, circuit decks, and PWL stimulus files.
 
-The architecture documentation defines the modeled accelerator and its underlying assumptions.
-
-The results directory stores generated data, figures and experimental logs.
-
-The RTL directory contains the digital peripheral architecture and testbenches.
-
-The SPICE directory provides the circuit-level simulation environment and device-model files.
-
-The execution scripts automate the experimental runs and synchronization of generated artifacts.
+The `results/` directory retains the original CSV measurements, PDF/PNG figures, JSON hardware reports, and execution logs.
 
 ---
 

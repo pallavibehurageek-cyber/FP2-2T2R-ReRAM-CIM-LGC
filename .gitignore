@@ -1,0 +1,49 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Datasets and checkpoints. Large and regenerable.
+data/
+*.pth
+*.pt
+*.ckpt
+
+# Working copy of the simulation tree. Results are committed under results/.
+python/
+
+# Run artefacts
+sim/
+sim_export/
+vendor/
+*.jsonl
+*.vcd
+*.raw
+*.out
+*.zip
+
+# Scratch logs at the top level. Curated ones live under results/logs/.
+/logs/
+
+# LaTeX build products
+*.aux
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.log
+!results/logs/*.log
+
+# Generated CSVs and figures are ignored where they are produced, and
+# committed once copied into results/ by sync_results.sh.
+*.csv
+!results/csv/*.csv
+!results/figures/*
+!results/json/*
+
+# Internal planning notes and task lists are excluded from the repository.
+notes/
+
+# Local clutter awaiting deletion
+_to_delete/
