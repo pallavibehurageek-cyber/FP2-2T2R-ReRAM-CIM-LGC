@@ -11,15 +11,10 @@ The central engineering problem is the deterministic loading error introduced by
 
 | Field | Details |
 |---|---|
-| Project author | Pallavi Behura |
-| Institution | Bhoj Reddy Engineering College for Women (BRECW) |
-| Project work dates | December 14 and December 17, 2026 |
 | Focus | Analog Compute-in-Memory, ReRAM, digital hardware integration |
 | Network evaluated | ResNet-18 |
 | Dataset | CIFAR-10 |
 | Main implementation | Python, Verilog/SystemVerilog, SPICE, Verilog-A |
-
-The dates above identify the stated project work period. Experiment logs and result files retain their original execution timestamps.
 
 ## At a glance
 
