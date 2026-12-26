@@ -321,7 +321,7 @@ The SPICE workflow supports the validation of the modeled resistive crossbar beh
 
 ## Layout
 
-The repository preserves the original file names and folder hierarchy. The root contains the simulation, inference, modeling, and experiment-control files; hardware-description files remain under `rtl/`; circuit/device files remain under `spice/`; and generated experimental artifacts remain under `results/`.
+The root contains the simulation, inference, modeling, and experiment-control files; hardware-description files remain under `rtl/`; circuit/device files remain under `spice/`; and generated experimental artifacts remain under `results/`.
 
 ```text
 .
@@ -348,7 +348,7 @@ The repository preserves the original file names and folder hierarchy. The root 
 ├── hw_model.py
 ├── index.html
 ├── make_memory_area.py
-├── make_paper_figures_2026-11-27.py
+├── generate_project_figures.py
 ├── neurosim_area_breakdown.py
 ├── neurosim_compare.py
 ├── ngspice_bridge.py
@@ -419,7 +419,7 @@ The repository preserves the original file names and folder hierarchy. The root 
 | `hw_model.py` | Accelerator area, energy, and delay estimation. |
 | `neurosim_compare.py` | Hardware-model comparison against NeuroSim. |
 | `wordline_ir.py` | Distributed wordline/bitline resistance analysis. |
-| `make_paper_figures_2026-11-27.py` | Generates figures from the stored experiment results. |
+| `generate_project_figures.py` | Generates figures from the stored experiment results. |
 
 The `rtl/` directory contains the digital processing-element, packing/unpacking, streaming, post-processing, top-level integration, and testbench files. The physical analog ReRAM macro is modeled separately and is not represented as ordinary synthesizable RTL.
 

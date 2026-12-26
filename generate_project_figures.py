@@ -4,10 +4,10 @@
     csv/w5_eval_s{0,1,2}.csv           run_w5_2026-11-24.sh
     csv/w5_qat_b{M}_s{S}.csv           run_w5_2026-11-24.sh
     csv/ov_w6_b{M}.csv                 run_overnight_2026-11-24.sh (8-bit codes)
-    csv/ov_acc_alpha8.csv              sigma = 0 point of fig8 (8-bit codes)
+    csv/ov_acc_alpha8.csv              8-bit code reference sweep at zero sigma
 
-    python3 make_paper_figures_2026-11-27.py --outdir results/figures
-    python3 make_paper_figures_2026-11-27.py --self-test"""
+    python3 generate_project_figures.py --outdir results/figures
+    python3 generate_project_figures.py --self-test"""
 import argparse
 import csv
 import glob
