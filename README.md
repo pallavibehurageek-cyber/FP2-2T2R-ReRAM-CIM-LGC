@@ -1,509 +1,275 @@
-# FP2 on a 2T2R ReRAM Crossbar
+# FP2-CIM-LGC
+### Differential 2T2R ReRAM Crossbar Accelerator
 
-## Project Overview
+FP2-CIM-LGC is a circuit-aware hardware project exploring a low-precision CNN compute-in-memory architecture built around **FP2-E1M0 block-floating-point weights** and **differential 2T2R ReRAM crossbars**. The repository brings together Python-based inference and circuit modeling, SPICE validation, device-level modeling, and a SystemVerilog digital processing architecture.
 
-This project investigates the circuit-level modeling and hardware architecture of a **2-bit Block Floating-Point (FP2-E1M0) Convolutional Neural Network (CNN) accelerator using a 2T2R differential Resistive Random-Access Memory (ReRAM) crossbar architecture**.
-
-The central objective is to explore how neural-network computation can be performed directly within resistive memory arrays through analog Compute-in-Memory (CIM), reducing dependence on conventional digital multiplication and data movement between memory and processing units.
-
-The implementation integrates low-precision neural-network quantization, differential conductance-based weight representation, analog crossbar computation, circuit-exact resistive-divider modeling, and hardware-level performance analysis.
-
-A key engineering contribution is the investigation and compensation of deterministic loading errors introduced by passive shared-sense-resistor readout. Rather than approximating these effects using additive noise, the computational framework models the actual resistive-divider behavior and derives a per-bitline gain correction to recover the ideal differential matrix-vector product.
-
-The project connects multiple layers of hardware design:
-
-- **Numerical representation:** FP2-E1M0 block-floating-point quantization.
-- **Memory architecture:** Differential 2T2R ReRAM crossbar arrays.
-- **Analog computation:** Matrix-vector multiplication through Ohm's Law and Kirchhoff's Current Law.
-- **Circuit analysis:** Resistive-divider equations and nodal analysis.
-- **Readout architecture:** Passive sensing, separate differential branches and SAR ADC modeling.
-- **Digital hardware:** Verilog/SystemVerilog peripheral and accelerator architecture.
-- **Performance evaluation:** Inference accuracy, device variability, energy, area and delay analysis.
-
-
-**Project author:** Pallavi Behura  
-**Institution:** BRECW  
-**Project work dates:** 2026-12-14 and 2026-12-17
-
-Existing experiment logs retain their original execution dates.
+The central engineering problem is the deterministic loading error introduced by a passive shared-sense-resistor readout. The project models that resistive-divider behavior and evaluates a branch-specific loading-gain correction that compensates for the modeled shared-resistor term before the two differential branch currents are subtracted.
 
 ---
 
-# FP2 on a 2T2R ReRAM Crossbar
+## Project details
 
-Circuit-exact simulation of a 2-bit block-floating-point (FP2-E1M0) CNN
-accelerator on a 2T2R resistive-RAM crossbar, with per-column loading-gain
-calibration. Every convolution is executed through the resistive-divider
-equations; no additive-noise surrogate is used anywhere.
+| Field | Details |
+|---|---|
+| Project author | Pallavi Behura |
+| Institution | Bhoj Reddy Engineering College for Women (BRECW) |
+| Project work dates | December 14 and December 17, 2026 |
+| Focus | Analog Compute-in-Memory, ReRAM, digital hardware integration |
+| Network evaluated | ResNet-18 |
+| Dataset | CIFAR-10 |
+| Main implementation | Python, Verilog/SystemVerilog, SPICE, Verilog-A |
 
-## Experimental Results
+The dates above identify the stated project work period. Experiment logs and result files retain their original execution timestamps.
 
-CIFAR-10 Top-1, ResNet-18, full 10,000-image test set:
+## At a glance
 
-| B = M | FP2 digital | crossbar, raw | crossbar, calibrated |
-|------:|------------:|--------------:|---------------------:|
-| 32    | 92.42%      | 77.66%        | **92.42%** |
-| 64    | 92.47%      | 57.54%        | **92.47%** |
-| 128   | 92.81%      | 11.60%        | **92.81%** |
-| 256   | 92.43%      | 10.00%        | **92.43%** |
+- **Numerical format:** FP2-E1M0 signed levels with a shared E8M0 block scale.
+- **Memory cell:** one differential 2T2R pair per logical weight.
+- **Compute:** analog matrix-vector multiplication through crossbar conductances and resistive-divider equations.
+- **Readout:** separate sensing of positive and negative branches before digital subtraction.
+- **Compensation:** a per-bitline gain factor derived from the programmed conductances and shared sense resistance.
+- **Digital architecture:** FP2 packing/unpacking, processing-element tile, streaming, accumulation, and post-processing RTL.
+- **Validation:** ngspice reference comparisons, closed-form nodal analysis, and vectorized numerical evaluation.
 
-### Results Analysis
+## Evaluation results
 
-The experimental results compare ideal FP2 digital inference against raw and calibrated analog crossbar computation.
+The following table reports the stored CIFAR-10 Top-1 evaluation for ResNet-18 over the full 10,000-image test set. The evaluated configurations use the corresponding block size and tile height, B = M.
 
-The raw crossbar configuration demonstrates the impact of shared-sense-resistor loading on the numerical output as the block and tile dimensions increase.
+| B = M | FP2 digital | Crossbar, raw | Crossbar, calibrated |
+|---:|---:|---:|---:|
+| 32 | 92.42% | 77.66% | **92.42%** |
+| 64 | 92.47% | 57.54% | **92.47%** |
+| 128 | 92.81% | 11.60% | **92.81%** |
+| 256 | 92.43% | 10.00% | **92.43%** |
 
-The calibrated configuration compensates for this deterministic gain distortion and recovers the corresponding FP2 digital inference accuracy across the reported configurations.
+The raw analog results show the accuracy loss associated with loading in the shared-sense-resistor readout. Applying the branch-specific compensation restores the corresponding FP2 digital accuracy in the reported shared-resistor model and evaluated configurations.
 
-The significance of these results is that the correction operates at the circuit-model level rather than modifying the neural-network architecture or relying on retraining to compensate for analog errors.
-
-The results establish the effectiveness of the proposed loading-gain correction within the modeled resistive-divider computation path.
-
----
-
-## The Problem
-
-A block-floating-point format shares one scale across `B` weights. A crossbar
-column produces one current, which can carry one scale. **The block size and
-the tile height are therefore the same physical parameter.** FP2 is used with
-`B = 32`; amortising the ADC wants `M ≥ 128`.
-
-Built naively, the collision is fatal: accuracy falls to chance by `M = 128`.
-
-### Architectural Significance
-
-This creates a fundamental interaction between the numerical representation of neural-network weights and the physical organization of the memory array.
-
-In conventional digital computation, weight representation and processing hardware can be designed relatively independently. In analog crossbar computation, however, the organization of the weights directly determines the physical arrangement of the conductance cells.
-
-The shared scaling factor must remain compatible with the accumulation performed along each crossbar column.
-
-The tile dimension also influences the loading behavior of the shared sensing network. Increasing the number of cells connected to a bitline changes the total conductance and consequently affects the sensed current.
-
-Therefore, the design must address both numerical scaling constraints and circuit-level sensing limitations.
-
----
-
-## The Cause
-
-A shared sense resistor holds the bitline slightly above ground, reducing the
-drive across every cell on it:
-
-```text
-I_actual = I_ideal / (1 + R_s · G_col)
-```
-
-The denominator contains no activation term. It is a **deterministic gain set
-by the programmed conductances**, not noise — which is why an additive-noise
-model cannot see it, and why it grows with `M` instead of averaging away.
-
-### Circuit-Level Interpretation
-
-The shared sense resistor introduces a voltage drop associated with the accumulated conductance of the bitline.
-
-As a result, the voltage across the individual memory cells differs from the ideal read voltage.
-
-This changes the effective current generated by the crossbar and introduces a gain distortion into the analog MAC computation.
-
-The error is dependent on the programmed conductance configuration and is therefore fundamentally different from random additive noise.
-
-This distinction is important because an additive-noise model cannot accurately represent a conductance-dependent voltage-divider effect.
-
-The implementation consequently evaluates the actual resistive network behavior through the corresponding circuit equations.
-
----
-
-## The Fix
-
-Per bitline `j`, one compile-time constant `α_j = 1 + R_s · Σ G_ij`. Applied to
-each branch **before** the differential subtraction, the algebra collapses back
-to the exact product:
-
-```text
-α_p·I_p − α_n·I_n = (G_p − G_n)ᵀ V
-```
-
-Exact to machine precision. One multiply per column, folded into the
-block-scale multiply already in the datapath. No calibration data, no
-read-back, no retraining.
-
-### Compensation Mechanism
-
-The proposed correction calculates the loading-gain coefficient from the programmed conductance distribution of each bitline.
-
-The positive and negative branches of the differential ReRAM structure are treated independently because their conductance distributions and corresponding loading factors are different.
-
-Each correction coefficient compensates for the deterministic attenuation introduced by the shared sensing resistor.
-
-Applying the correction before differential subtraction is essential. Once the positive and negative branch currents are combined, their independent loading errors cannot be recovered through separate scalar corrections.
-
-The method therefore requires independent branch sensing and separate correction of both differential paths.
-
-The correction is based on nominal programmed conductances and is designed to remove the modeled shared-sense-resistor loading contribution. It does not imply cancellation of all other physical nonidealities, such as distributed wire resistance or conductance drift.
+**Interpretation:** these are simulation and model-evaluation results. They do not represent measurements from fabricated silicon. The calibrated column should be read as compensation within the modeled circuit path, not as proof that all device, interconnect, converter, or time-dependent errors have been eliminated.
 
 ---
 
 ## Architecture
 
-The accelerator combines low-precision weight representation, differential resistive-memory storage, analog crossbar computation and digital processing.
+### 1. FP2-E1M0 representation
 
-| | |
-|---|---|
-| Format | FP2-E1M0, levels `{0, ±0.5, ±1}`, E8M0 scale shared over `B = 32` |
-| Cell | 2T2R differential pair; `w ∝ G_p − G_n` |
-| States | `R_LRS` 542.8 Ω, `R_MID` 1099.8 Ω, `R_HRS` 218.6 kΩ (contrast 403) |
-| Tile | `M` rows × `K` columns, `M = B`, fully weight-stationary |
-| Readout | Passive shared sense resistor, `R_s = 20 Ω`, `V_read = 0.1 V` |
-| Converters | 6-bit SAR, **two per column** — both bitlines sensed separately |
-| Correction | One constant per bitline, applied before subtraction |
+The weight representation uses the signed levels:
 
-Two converters per column is a requirement of the method, not an
-implementation choice: the two bitlines of a pair carry different `G_col` and
-must be corrected independently.
+`{0, +0.5, -0.5, +1, -1}`
 
-`ARCHITECTURE.md` gives the full definition, including what is deliberately
-out of scope.
+A shared E8M0 scale is associated with each weight block. The block dimension is mapped to the crossbar tile height in the evaluated B = M configurations. The design-space evaluation sweeps B = M across 32, 64, 128, and 256.
 
-### 1. FP2-E1M0 Weight Representation
+### 2. Differential 2T2R storage
 
-The accelerator uses a low-precision block-floating-point representation in which weights within a block share a common exponent.
+Each logical weight is represented by a positive and a negative ReRAM branch. Its signed value is proportional to the conductance difference:
 
-The FP2 representation provides the signed weight levels `{0, ±0.5, ±1}`, while the E8M0 exponent represents the shared scaling factor.
+`w ∝ G_p - G_n`
 
-This organization reduces the weight representation overhead while introducing the block-to-tile mapping constraint addressed by the architecture.
+The modeled cell uses three resistance states:
 
-### 2. Differential 2T2R ReRAM Cell
+| State | Resistance |
+|---|---:|
+| LRS | 542.8 Ω |
+| MID | 1,099.8 Ω |
+| HRS | 218.6 kΩ |
 
-Each logical weight is represented using a pair of resistive-memory cells.
+The differential pair represents the sign through the polarity of the conductance difference. This is a two-cell differential representation, rather than a multi-cell bit-sliced weight implementation.
 
-The positive and negative branches encode the sign and magnitude of the weight through their conductance difference:
+### 3. Weight-stationary crossbar
 
-`w ∝ G_p − G_n`
+The array is organized as an M-row by K-column tile. Weights remain stored in the array while activation values are applied to the wordlines. The crossbar produces branch currents on the bitlines, implementing the matrix-vector operation through the electrical network.
 
-The differential structure allows signed weight representation using three physical resistance states per cell.
+The project evaluates the relationship between block size and tile height because the shared block scale and the accumulation performed along a column must remain compatible.
 
-This mapping avoids decomposing each weight into several independent binary memory contributions.
+### 4. Readout and conversion
 
-### 3. Weight-Stationary Crossbar Organization
+The nominal low-resistance readout configuration uses a passive shared sense resistor of 20 Ω and a read voltage of 0.1 V. Other operating points are evaluated in the sweep scripts; consult the corresponding CSV/JSON outputs for each configuration.
 
-The crossbar is organized into `M × K` tiles.
+The positive and negative branches are sensed separately. The architecture models 6-bit SAR conversion with two conversion paths per differential column so that each branch can be corrected before subtraction.
 
-Weights remain programmed within their corresponding tiles while input activation vectors are applied to the wordlines.
+### 5. Shared-sense-resistor loading correction
 
-The resulting branch currents are accumulated along the bitlines and processed through the analog sensing circuitry.
+For a branch bitline j, the loading factor is:
 
-The weight-stationary organization reduces the need to continuously move weights during repeated inference operations.
+`α_j = 1 + R_s · Σ_i G_ij`
 
-### 4. Analog Sensing and Conversion
+The positive and negative branches have their own conductance sums and therefore their own factors. Applying the factors before subtraction gives, within the shared-sense-resistor model:
 
-The readout architecture uses passive shared sense resistors to sense the currents generated by the differential branches.
+`α_p I_p - α_n I_n = (G_p - G_n)^T V`
 
-The two bitlines are independently sensed using separate SAR ADCs before their outputs are corrected and subtracted.
-
-The correction coefficients compensate for the different loading characteristics of the positive and negative branches.
-
-### 5. Digital Processing Interface
-
-The digital processing subsystem provides the surrounding logic needed to interface with the analog crossbar architecture.
-
-The RTL directory contains modules associated with FP2 packing and unpacking, processing-element organization, input patch streaming, partial-sum accumulation, and neural-network post-processing.
-
-The digital processing logic and physical analog crossbar are modeled as separate architectural components.
+The correction targets deterministic gain attenuation due to the modeled shared sense resistor. Its coefficients are computed from the programmed conductance values and circuit parameters. The nominal correction path does not require a conductance read-back or neural-network retraining. Drift and other changing device conditions require separate evaluation and may motivate refreshing the coefficients.
 
 ---
 
-## Methodology
+## Modeling and validation
 
-Four levels, each validated against the one above:
+The evaluation flow connects circuit behavior to network-level accuracy in four stages.
 
-| Level | Checked against | Worst disagreement |
+| Stage | Method | Reported comparison |
 |---|---|---|
-| ngspice DC solve | — (reference) | — |
-| Closed-form nodal model | ngspice, all 87,168 tiles | 3.41 × 10⁻⁷ % |
-| Vectorised GPU solver | nodal model | < 10⁻¹² relative |
-| End-to-end inference | vectorised solver | same code path |
+| Circuit reference | ngspice DC operating-point solution | Reference circuit result |
+| Analytical circuit model | Closed-form nodal equations | Worst disagreement of 3.41 × 10⁻⁷% across 87,168 evaluated tiles |
+| Accelerated solver | Vectorized GPU computation | Less than 10⁻¹² relative disagreement against the nodal model |
+| Network evaluation | ResNet-18 inference using the crossbar computation path | 357 million MAC reads in the reported full evaluation flow |
 
-Validation is exhaustive rather than sampled: every tile of every layer,
-357 M MAC reads. The closed form needs no iteration, so it vectorises into one
-matrix multiply per layer — the difference between minutes and weeks for a
-full-test-set sweep.
+The analytical model evaluates the resistive network without relying on an additive-noise substitute for the shared-resistor loading effect. The vectorized solver uses the same circuit equations to make large tile sweeps practical.
 
-### 1. SPICE Reference Modeling
+### Nonideality and design-space studies
 
-ngspice is used as the reference for validating the electrical behavior of the modeled resistive crossbar.
+The repository includes evaluation code and stored outputs for:
 
-The circuit representation includes the programmed cell conductances and shared-sense-resistor readout network.
-
-DC operating-point solutions provide reference values for comparison against the analytical nodal model.
-
-### 2. Closed-Form Nodal Analysis
-
-The resistive-divider equations are evaluated using a closed-form nodal analysis implementation.
-
-This provides a computationally efficient way of reproducing the circuit behavior without repeatedly solving every network using an iterative numerical procedure.
-
-The analytical solution is compared against the ngspice reference across the evaluated tiles.
-
-### 3. Vectorized GPU Computation
-
-The validated mathematical model is implemented using vectorized operations to accelerate large-scale crossbar calculations.
-
-The vectorized solver uses the same underlying circuit equations, allowing large batches of tile computations to be processed efficiently.
-
-The objective is to retain numerical consistency with the validated nodal model while making full-network evaluation computationally practical.
-
-### 4. End-to-End Neural-Network Evaluation
-
-The validated crossbar computation is integrated into the neural-network inference path.
-
-Convolution operations are evaluated through the resistive-divider model using tiled matrix computations.
-
-This connects the circuit-level behavior of the memory array to the resulting neural-network inference accuracy.
-
-Device variability, conductance drift, ADC resolution and wire parasitics are swept rather than fixed at a single point. Every model constant is a named,
-overridable value at the top of the module that uses it, with its source in
-the comment beside it.
-
-### Nonideality Analysis
-
-The framework separately evaluates several physical effects that influence analog crossbar computation.
-
-**Device variability:** Examines changes in programmed conductance and their effect on differential weight representation.
-
-**Conductance drift:** Investigates how time-dependent resistance changes affect the original compensation coefficients and evaluates recalibration.
-
-**ADC resolution:** Examines the influence of converter quantization on the digital representation of analog crossbar outputs.
-
-**Wire parasitics:** Evaluates distributed interconnect resistance and its impact on the effective voltage delivered across the crossbar.
-
-**Hardware estimation:** Uses configurable models to investigate area, energy and delay trade-offs associated with crossbar dimensions and peripheral circuitry.
+- **Device variability:** variation in programmed conductance and its effect on differential weights and inference accuracy.
+- **Conductance drift:** changes in device conductance over time, including stale and refreshed correction cases.
+- **ADC resolution:** the effect of converter precision and full-scale configuration.
+- **Wire parasitics:** distributed wordline and bitline resistance beyond the lumped shared-sense-resistor model.
+- **Readout topology:** comparison of single- and split-sensing configurations and multiple resistance operating points.
+- **Hardware estimates:** configurable area, energy, and delay analysis for array and peripheral components.
 
 ---
 
-## RTL and Hardware Architecture
+## RTL and digital processing architecture
 
-The `rtl/` directory contains the Verilog and SystemVerilog implementation of the digital peripheral architecture and associated testbenches.
+The `rtl/` directory contains the Verilog and SystemVerilog modules for the digital processing and interface logic surrounding the modeled analog array.
 
-The digital subsystem is designed around a processing-element tile organization that interfaces with a separately modeled analog ReRAM crossbar macro.
+| RTL file | Function |
+|---|---|
+| `fp2_packer.v` | FP2 weight packing |
+| `fp2_packer_dsp.v` | DSP-oriented FP2 packing |
+| `fp2_unpacker.v` | FP2 weight unpacking |
+| `im2col_stream_engine.sv` | Feature-map patch generation and streaming |
+| `pe_tile.sv` | Processing-element tile organization |
+| `residual_post_proc.sv` | Residual and post-processing operations |
+| `resnet18_reram_top.sv` | Top-level ResNet/ReRAM integration interface |
+| `tb_accum.v`, `tb_unpacker.v` | RTL testbenches |
 
-Its principal architectural components include:
+The digital subsystem includes weight formatting, activation streaming, accumulation, configuration/control, and neural-network post-processing.
 
-- FP2 weight packing and unpacking.
-- Processing-element tile organization.
-- Input feature-map patch generation.
-- Streaming activation delivery.
-- Partial-sum accumulation and differential processing.
-- Residual connection processing.
-- Batch Normalization coefficient application.
-- ReLU and output post-processing.
-- AXI4-Lite configuration and control interfaces.
-- AXI4-Stream activation input and output interfaces.
-
-The processing-element tile provides the digital-side organization for loading weight information, distributing activation codes and accumulating the returned differential ADC values.
-
-The input streaming engine converts incoming feature-map data into convolution patches suitable for processing by the crossbar tile array.
-
-The post-processing logic supports the digital operations required after crossbar computation, including residual addition, activation and output requantization.
-
-**Implementation boundary:** The physical analog ReRAM array, its conductance-dependent cell behavior, and analog sensing circuitry are not implemented as ordinary synthesizable RTL. They are represented through separate circuit and numerical models. The RTL describes the associated digital processing and interface architecture.
+**Implementation boundary:** the RTL describes digital processing and integration logic. The analog ReRAM cell behavior, resistive crossbar network, and analog sensing are modeled separately using the Python, SPICE, and Verilog-A components. The repository does not claim that the complete analog macro is implemented as synthesizable RTL or fabricated silicon.
 
 ---
 
-## SPICE and Device-Level Modeling
-
-The `spice/` directory contains circuit simulation decks and device-model files used to examine ReRAM operation.
-
-The device-level modeling supports investigation of programming behavior, conductance states and read-operation characteristics.
-
-The Verilog-A compact model provides the device representation used in the circuit-level simulations.
-
-The SPICE workflow supports the validation of the modeled resistive crossbar behavior and provides the reference against which the analytical circuit model is evaluated.
-
----
-
-## Layout
-
-The root contains the simulation, inference, modeling, and experiment-control files; hardware-description files remain under `rtl/`; circuit/device files remain under `spice/`; and generated experimental artifacts remain under `results/`.
+## Repository structure
 
 ```text
 .
 ├── README.md
 ├── ARCHITECTURE.md
 ├── LICENSE
-├── .gitignore
 ├── requirements.txt
-│
-├── analog_eval.py
-├── benchmark_resnet18.py
-├── bn_baseline.py
-├── calibration_sweep_with_switch.py
-├── codesign_sweep.py
-├── column_mac_kcl_only.py
-├── column_mac_test.py
-├── crossbar_array_test.py
-├── crossbar_cli.py
-├── dac_to_pwl.py
-├── drift_summary.py
-├── eval_fp32.py
-├── format_sweep.py
-├── golden_mac_reference.py
-├── hw_model.py
-├── index.html
-├── make_memory_area.py
-├── generate_project_figures.py
-├── neurosim_area_breakdown.py
-├── neurosim_compare.py
-├── ngspice_bridge.py
-├── ngspice_full_sweep.py
-├── qat_finetune_fp2.py
-├── rlrs_tradeoff.py
-├── server.py
-├── topology_sweep.py
-├── vonneumann_baseline.py
-├── wire_mesh.py
-├── wordline_ir.py
-│
-├── rerun_neurosim.sh
-├── run_final_validation.sh
-├── run_followup_validation.sh
-├── run_activation_gate.sh
-├── run_extended_validation.sh
-├── run_readback_refresh.sh
-├── run_readout_comparison.sh
-├── run_sense_comparison.sh
-├── run_multiseed_qat.sh
-├── run_device_variability.sh
-├── sync_results.sh
-│
-├── rtl/
-│   ├── fp2_packer.v
-│   ├── fp2_packer_dsp.v
-│   ├── fp2_unpacker.v
-│   ├── im2col_stream_engine.sv
-│   ├── pe_tile.sv
-│   ├── residual_post_proc.sv
-│   ├── resnet18_reram_top.sv
-│   ├── tb_accum.v
-│   └── tb_unpacker.v
-│
-├── spice/
-│   ├── Dir1.pwl
-│   ├── Mag1_1.pwl
-│   ├── dac_stimulus.txt
-│   ├── rram_2stage_lowR_program.sp
-│   ├── rram_2stage_lowdisturb_read.sp
-│   ├── rram_2stage_program_compute.sp
-│   ├── rram_2stage_strong_pulse.sp
-│   ├── rram_2x2_crossbar.sp
-│   ├── rram_2x2_crossbar_fixed.sp
-│   └── rram_v_1_0_0_openvaf.va
-│
+├── Python modeling and evaluation scripts
+├── RTL modules and testbenches
+├── SPICE decks and ReRAM device model
 └── results/
-    ├── act_choice.txt
-    ├── alpha_choice.txt
-    ├── csv/       # Experimental sweep and inference CSV files
-    ├── figures/   # PDF and PNG project figures
-    ├── json/      # Hardware and quantization reports
-    └── logs/      # Experiment and validation logs
+    ├── csv/       Evaluation sweeps and accuracy results
+    ├── figures/   Generated PNG and PDF figures
+    ├── json/      Hardware and model reports
+    └── logs/      Execution and validation logs
+
+rtl/
+    FP2 packing/unpacking, processing-element, streaming,
+    top-level integration, post-processing, and testbench files
+
+spice/
+    ReRAM programming/read decks, crossbar decks,
+    PWL stimuli, and the Verilog-A device model
 ```
 
-### Key implementation files
+### Key Python and utility files
 
-| File | Role |
+| File | Purpose |
 |---|---|
-| `analog_eval.py` | Inference through the crossbar equations, including ADC, variability, drift, and loading-gain correction models. |
-| `crossbar_array_test.py` | Differential crossbar reference solver and ngspice netlist generation. |
-| `crossbar_cli.py` | Command-line crossbar evaluation and topology selection. |
-| `ngspice_bridge.py` | Interface between Python evaluation and ngspice. |
-| `ngspice_full_sweep.py` | Per-tile circuit validation with parallel and resumable execution. |
-| `qat_finetune_fp2.py` | FP2 quantization-aware training with a straight-through estimator. |
-| `benchmark_resnet18.py` | Layer-wise ResNet-18 crossbar benchmarking. |
-| `hw_model.py` | Accelerator area, energy, and delay estimation. |
-| `neurosim_compare.py` | Hardware-model comparison against NeuroSim. |
-| `wordline_ir.py` | Distributed wordline/bitline resistance analysis. |
-| `generate_project_figures.py` | Generates figures from the stored experiment results. |
+| `analog_eval.py` | Network inference using the analog crossbar model, including loading correction and nonideality options |
+| `crossbar_array_test.py` | Crossbar equations and ngspice netlist generation |
+| `column_mac_test.py` | Single-column MAC and sensing experiments |
+| `crossbar_cli.py` | Command-line crossbar evaluation |
+| `ngspice_bridge.py` | Python-to-ngspice interface |
+| `ngspice_full_sweep.py` | Circuit-level tile sweeps |
+| `qat_finetune_fp2.py` | FP2 quantization-aware training |
+| `benchmark_resnet18.py` | ResNet-18 layer and inference benchmarking |
+| `hw_model.py` | Area, energy, and delay estimation |
+| `wordline_ir.py` and `wire_mesh.py` | Distributed interconnect analysis |
+| `generate_project_figures.py` | Generation of project plots from stored result files |
+| `index.html` and `server.py` | Local crossbar exploration interface |
 
-The `rtl/` directory contains the digital processing-element, packing/unpacking, streaming, post-processing, top-level integration, and testbench files. The physical analog ReRAM macro is modeled separately and is not represented as ordinary synthesizable RTL.
+### Validation and experiment scripts
 
-The `spice/` directory contains ReRAM device-model files, circuit decks, and PWL stimulus files.
+The root-level shell scripts organize the existing evaluation workflows:
 
-The `results/` directory retains the original CSV measurements, PDF/PNG figures, JSON hardware reports, and execution logs.
+| Script | Workflow |
+|---|---|
+| `run_final_validation.sh` | Final accuracy and hardware-model validation |
+| `run_followup_validation.sh` | Follow-up wire, drift, and hardware-model sweeps |
+| `run_activation_gate.sh` | Activation quantization checks |
+| `run_extended_validation.sh` | Extended accuracy, ADC, and hardware studies |
+| `run_readback_refresh.sh` | Read-back refresh and drift evaluation |
+| `run_readout_comparison.sh` | Readout configuration comparison |
+| `run_sense_comparison.sh` | Sensing topology and ADC full-scale comparison |
+| `run_multiseed_qat.sh` | Multi-seed quantization-aware training and evaluation |
+| `run_device_variability.sh` | Device variability sweep |
+| `rerun_neurosim.sh` | NeuroSim comparison workflow |
+| `sync_results.sh` | Result-file synchronization utility |
 
----
-
-## Requirements
-
-Python 3.10+, PyTorch 2.0+, NumPy, Matplotlib. `ngspice` is needed only to
-re-run the SPICE validation. A CUDA GPU is optional; the accuracy sweeps run on
-CPU at roughly 20× the wall time.
-
-```bash
-pip install -r requirements.txt
-```
-
-### Execution Environment
-
-The Python environment provides the numerical computation, neural-network evaluation and result-generation capabilities.
-
-PyTorch is used for neural-network operations and the computational inference framework.
-
-NumPy supports numerical processing and the associated analytical models.
-
-Matplotlib is used to generate experimental plots and technical validation figures.
-
-ngspice is required for reproducing the circuit-level reference validation. GPU acceleration is optional because the numerical framework also supports CPU execution.
+Some workflows expect CIFAR-10 data and pretrained or QAT checkpoints in the paths configured by the scripts. Those datasets and checkpoints are not installed by the requirements file. Review the script arguments and expected input paths before launching a long sweep.
 
 ---
 
-## Scope
+## Setup and basic checks
 
-Results are ResNet-18 on CIFAR-10 and CIFAR-100. Device parameters come from
-SPICE calibration of a Verilog-A compact model, not fabricated silicon; the
-structure of the argument does not depend on the particular values, but every
-downstream number does.
+### Requirements
 
-Three bounds are measured and reported rather than omitted:
+- Python 3.10 or newer
+- PyTorch 2.0 or newer
+- torchvision 0.15 or newer
+- NumPy 1.24 or newer
+- Matplotlib 3.6 or newer
+- ngspice for circuit-level validation
+- CUDA GPU is optional; CPU execution is supported but can take longer
 
-- **Wire parasitics.** Bitline metal leaves a 49.1% residual after correction.
-  A per-column scalar cannot capture a distributed drop, so the claim is
-  restricted to the shared-sense-resistor term.
-- **Drift.** A constant computed once at manufacture decays; periodic
-  recomputation from the drifted array holds accuracy flat.
-- **Area denominators.** Density figures are array-level. At 2-bit weights the
-  weight array is under 1% of a chip-level floorplan.
+Install the Python packages:
 
-### Interpretation of Scope and Limitations
+~~~bash
+python3 -m pip install -r requirements.txt
+~~~
 
-The results establish the behavior of the modeled architecture under the specified device and circuit assumptions.
+Run the available self-tests:
 
-The loading-gain correction specifically addresses the deterministic error introduced by the shared passive sense resistor.
+~~~bash
+python3 analog_eval.py --self-test
+python3 hw_model.py --self-test
+python3 ngspice_full_sweep.py --self-test
+python3 generate_project_figures.py --self-test
+~~~
 
-It should not be interpreted as a universal correction for all sources of analog computation error.
+For command options, inspect the relevant script's help output, for example:
 
-Distributed wire resistance produces spatially varying voltage drops that require a more detailed interconnect model.
+~~~bash
+python3 analog_eval.py --help
+python3 crossbar_cli.py --help
+python3 ngspice_full_sweep.py --help
+~~~
 
-Conductance drift changes the device state over time and can invalidate correction coefficients calculated from the original programmed conductances.
+The experiment scripts are resumable in several workflows and may skip outputs that already exist. Before rerunning a workflow, check its input data, checkpoint paths, selected operating point, output CSV names, and log destinations. Do not assume that a script will download missing datasets or checkpoints.
 
-Similarly, chip-level area and performance estimates must account for peripheral circuitry rather than considering the ReRAM cell array alone.
+---
 
-The use of a calibrated Verilog-A compact model provides a circuit-level basis for evaluating the proposed architecture, but does not constitute experimental validation on fabricated hardware.
+## Scope and limitations
+
+- **Model-based evaluation:** the reported device parameters are used in SPICE-calibrated Verilog-A and circuit models. They are not measurements from a fabricated accelerator.
+- **Shared-resistor correction:** the algebraic correction compensates for the modeled shared-sense-resistor loading term. It does not remove every analog nonideality.
+- **Wire parasitics:** distributed interconnect resistance introduces spatial voltage drops that a single scalar gain cannot fully compensate. A 49.1% residual is reported for the evaluated wire-parasitic case.
+- **Conductance drift:** drift can make coefficients computed from the original programmed conductances stale. Refresh behavior is evaluated separately.
+- **Area interpretation:** ReRAM array area and a complete chip floorplan are different quantities. Peripheral circuits, converters, drivers, buffers, and control logic must be included in a system-level area estimate.
+- **RTL versus analog implementation:** the RTL covers the digital processing architecture; the analog array is represented by separate circuit and device models.
 
 ---
 
-## Project Objective
+## Third-party model notice
 
-The overall objective is to investigate the relationship between low-precision neural-network computation and the physical behavior of resistive-memory-based processing architectures.
+The file `spice/rram_v_1_0_0_openvaf.va` contains a Stanford ReRAM Verilog-A compact model and retains its embedded terms of use. Those terms require acknowledgement of the **Stanford Nanoelectronics Research Group of Prof. H.-S. Philip Wong** and citation of the model publication identified in the source file:
 
-The work addresses the challenge of mapping block-floating-point weights onto differential ReRAM crossbars while maintaining numerical accuracy under passive analog sensing.
+Jane Zizhen Jiang, Shimeng Yu, Yi Wu, Jesse H. Engel, Ximeng Guan, and H.-S. Philip Wong, **“Verilog-A Compact Model for Oxide-based Resistive Random Access Memory.”**
 
-Through circuit-exact resistive-divider modeling, analytical nodal analysis, SPICE validation and per-bitline loading-gain compensation, the project studies how deterministic electrical effects influence neural-network inference.
-
-The integration of Python-based numerical evaluation, circuit-level device modeling and a digital processing-element architecture provides a framework for exploring analog Compute-in-Memory accelerator design.
-
-The project therefore connects **neural-network quantization, memory architecture, analog circuit modeling and digital hardware integration** within a unified hardware-accelerator evaluation framework.
-
----
+This acknowledgement is included to comply with the notice embedded in that third-party model. The embedded notice and the current terms governing that model apply to that file; the top-level project licence does not replace them.
 
 ## License
 
-MIT. See `LICENSE`.
+The top-level `LICENSE` file states the MIT License for the project. Third-party components, including the ReRAM compact model identified above, remain subject to their own embedded licence terms.
