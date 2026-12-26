@@ -262,6 +262,15 @@ The experiment scripts are resumable in several workflows and may skip outputs t
 
 ---
 
+## References
+
+1. **Reconfigurable 2T2R ReRAM Architecture for Versatile Data Storage and Computing In-Memory.**  
+   [ResearchGate publication](https://www.researchgate.net/publication/346358781_Reconfigurable_2T2R_ReRAM_Architecture_for_Versatile_Data_Storage_and_Computing_In-Memory)
+
+This publication is included as related background on 2T2R ReRAM architectures and compute-in-memory. It is a separate reference from the Stanford compact-model terms noted below.
+
+---
+
 ## Third-party model notice
 
 The file `spice/rram_v_1_0_0_openvaf.va` contains a Stanford ReRAM Verilog-A compact model and retains its embedded terms of use. Those terms require acknowledgement of the **Stanford Nanoelectronics Research Group of Prof. H.-S. Philip Wong** and citation of the model publication identified in the source file:
