@@ -6,7 +6,7 @@
    | 
    | 
    | --- FP32 pre-training (30 epochs, quantizer OFF) ---
-   | /home/shaiv/fp2_reram/python/qat_finetune_fp2.py:482: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+   | /home/pall/fp2_reram/python/qat_finetune_fp2.py:482: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
    | Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:822.)
    |   running += float(loss) * y.numel()
    |     epoch 1 [50/196] loss=4.4459 train_acc=4.27% (13s)

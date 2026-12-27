@@ -1,7 +1,7 @@
 dataset: cifar10 (10 classes)
 device point: R_LRS 54280, R_MID 109980, R_HRS 21858720 ohm, series 0 ohm, R_s 835 ohm, sense 'single', ADC full scale calibrated/tile
 activations: 4-bit DAC, clip 99.99 percentile   correction factor: 8-bit
-wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/shaiv/.cache/fp2_wire
+wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/pall/.cache/fp2_wire
 device: cuda
   NVIDIA GeForce RTX 4070 Laptop GPU
 

@@ -1,4 +1,4 @@
-/mnt/c/Users/shaiv/OneDrive - iiit-b/Desktop/IIITB/Projects/CiM/FP2_RRAM_CNN/qat_finetune_fp2.py:573: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+/mnt/c/Users/pall/OneDrive - iiit-b/Desktop/BRECW/Projects/CiM/FP2_RRAM_CNN/qat_finetune_fp2.py:573: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
   losses.append(float(loss))
 === qat_finetune_fp2.py self-test ===

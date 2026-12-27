@@ -75,9 +75,9 @@
    |   B=M  FP2 digital  raw analog    cost
    | ------------------------------------------------------------------------------------
    | Traceback (most recent call last):
-   |   File "/home/shaiv/fp2_reram/python/analog_eval.py", line 1290, in <module>
+   |   File "/home/pall/fp2_reram/python/analog_eval.py", line 1290, in <module>
    |     main()
-   |   File "/home/shaiv/fp2_reram/python/analog_eval.py", line 1245, in main
+   |   File "/home/pall/fp2_reram/python/analog_eval.py", line 1245, in main
    |     f"{r['acc_analog']:>12.2f}{r['analog_cost_pts']:>+8.2f}")
    |        ~^^^^^^^^^^^^^^
    | KeyError: 'acc_analog'

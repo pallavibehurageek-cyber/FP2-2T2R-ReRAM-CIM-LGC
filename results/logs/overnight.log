@@ -164,7 +164,7 @@ nohup: ignoring input
 >>> b1_figs : regenerate with error bars
 >>> python3 figures_sweeps.py --outdir paper/figures
 ===============================================================
-   | /home/shaiv/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+   | /home/pall/.local/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
    |   warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
    | variability.csv: found   adc_sweep.csv: found   drift.csv: found
    | 
@@ -615,7 +615,7 @@ KeyError: 'stale_cost'
    | 
    | Wrote drift_rsense_80.csv
 <<< b2_rsense_80 done in 2699s
-   | using NeuroSim at /home/shaiv/DNN_NeuroSim_V1.4
+   | using NeuroSim at /home/pall/DNN_NeuroSim_V1.4
 
 >>> b6 : verify the C++ device parameters actually took
    | 344:	resistanceOn = 542.8; // 6e3;               // Ron resistance at Vr in the reported measurement data (need to recalculate below if considering the nonlinearity)
@@ -626,7 +626,7 @@ KeyError: 'stale_cost'
 >>> b6_neurosim : NeuroSim at on/off ratio 403
 >>> python3 inference.py --dataset cifar10 --model VGG8 --mode WAGE --cellBit 2 --subArray 128 --ADCprecision 6 --onoffratio 403
 ===============================================================
-   | /home/shaiv/DNN_NeuroSim_V1.4/Inference_pytorch/log/default/ADCprecision=6/batch_size=200/cellBit=2/dataset=cifar10/decreasing_lr=140,180/detect=0/grad_scale=8/inference=0/lr=0.01/mode=WAGE/model=VGG8/onoffratio=403.0/parallelRead=128/seed=117/subArray=128/t=0/target=0/v=0/vari=0.0/wl_activate=8/wl_error=8/wl_grad=8/wl_weight=8
+   | /home/pall/DNN_NeuroSim_V1.4/Inference_pytorch/log/default/ADCprecision=6/batch_size=200/cellBit=2/dataset=cifar10/decreasing_lr=140,180/detect=0/grad_scale=8/inference=0/lr=0.01/mode=WAGE/model=VGG8/onoffratio=403.0/parallelRead=128/seed=117/subArray=128/t=0/target=0/v=0/vari=0.0/wl_activate=8/wl_error=8/wl_grad=8/wl_weight=8
    | =================FLAGS==================
    | dataset: cifar10
    | model: VGG8
@@ -637,7 +637,7 @@ KeyError: 'stale_cost'
    | seed: 117
    | log_interval: 100
    | test_interval: 1
-   | logdir: /home/shaiv/DNN_NeuroSim_V1.4/Inference_pytorch/log/default/ADCprecision=6/batch_size=200/cellBit=2/dataset=cifar10/decreasing_lr=140,180/detect=0/grad_scale=8/inference=0/lr=0.01/mode=WAGE/model=VGG8/onoffratio=403.0/parallelRead=128/seed=117/subArray=128/t=0/target=0/v=0/vari=0.0/wl_activate=8/wl_error=8/wl_grad=8/wl_weight=8
+   | logdir: /home/pall/DNN_NeuroSim_V1.4/Inference_pytorch/log/default/ADCprecision=6/batch_size=200/cellBit=2/dataset=cifar10/decreasing_lr=140,180/detect=0/grad_scale=8/inference=0/lr=0.01/mode=WAGE/model=VGG8/onoffratio=403.0/parallelRead=128/seed=117/subArray=128/t=0/target=0/v=0/vari=0.0/wl_activate=8/wl_error=8/wl_grad=8/wl_weight=8
    | lr: 0.01
    | decreasing_lr: 140,180
    | wl_weight: 8

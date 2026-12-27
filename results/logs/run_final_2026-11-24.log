@@ -118,7 +118,7 @@ Wrote results/csv/final_acc_nowire_b128_bs256.csv
 === 2a W2: accuracy with wire resistance, paper's loading gain ===  03:12
 dataset: cifar10 (10 classes)
 device point: R_LRS 54280, R_MID 109980, R_HRS 21858720 ohm, series 0 ohm, R_s 835 ohm, sense 'single', ADC full scale calibrated/tile
-wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/shaiv/.cache/fp2_wire
+wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/pall/.cache/fp2_wire
 device: cuda
   NVIDIA GeForce RTX 4070 Laptop GPU
 
@@ -180,7 +180,7 @@ all four M: ~4 min of mesh building (once; then cached)
 === 2a W2: accuracy with wire resistance, paper's loading gain ===  10:07
 dataset: cifar10 (10 classes)
 device point: R_LRS 54280, R_MID 109980, R_HRS 21858720 ohm, series 0 ohm, R_s 835 ohm, sense 'single', ADC full scale calibrated/tile
-wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/shaiv/.cache/fp2_wire
+wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/pall/.cache/fp2_wire
 device: cuda
   NVIDIA GeForce RTX 4070 Laptop GPU
 
@@ -407,7 +407,7 @@ Wrote results/csv/final_acc_wire_loading.csv
 === 2b W2: same, gain fitted to the compile-time mesh coefficients ===  10:17
 dataset: cifar10 (10 classes)
 device point: R_LRS 54280, R_MID 109980, R_HRS 21858720 ohm, series 0 ohm, R_s 835 ohm, sense 'single', ADC full scale calibrated/tile
-wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, mesh gain, 8 workers, cache /home/shaiv/.cache/fp2_wire
+wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, mesh gain, 8 workers, cache /home/pall/.cache/fp2_wire
 device: cuda
   NVIDIA GeForce RTX 4070 Laptop GPU
 
@@ -844,7 +844,7 @@ Wrote results/csv/final_bn_nowire.csv
 
 === 4b BN-recalibration baseline, with wires (mesh coefficients come from the cache) ===  11:02
 device point: R_LRS 54280, R_MID 109980, R_HRS 21858720 ohm, series 0 ohm, R_s 835 ohm, sense 'single', ADC full scale calibrated/tile
-wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/shaiv/.cache/fp2_wire
+wires: R_WL 0.5 ohm/cell, R_DRV 50 ohm, R_BL 0.5 ohm/cell, full mesh per tile, loading gain, 8 workers, cache /home/pall/.cache/fp2_wire
 device: cuda   dataset: cifar10
 
 === B=32, checkpoint python/qat_b32.pth ===
