@@ -1,4 +1,4 @@
-/mnt/c/Users/pall/OneDrive - iiit-b/Desktop/BRECW/Projects/CiM/FP2_RRAM_CNN/analog_eval.py:1302: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+/mnt/c/Users/pall/OneDrive - brecw/Desktop/BRECW/Projects/CiM/FP2_RRAM_CNN/analog_eval.py:1302: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
 Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
   rel = float((y - y_fp32).abs().sum() / y_fp32.abs().sum())
 === analog_eval self-test ===
